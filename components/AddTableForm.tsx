@@ -1,31 +1,39 @@
 "use client";
 import callapi from "@/lib/api";
 import { error } from "console";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 interface props {
   onClose: () => void;
   initialData: any;
 }
 
 function AddTablehtmlForm({ onClose, initialData = null }: props) {
-  const [TableNumber, setTableNumber] = useState(initialData?.TableNumber);
-  const [TableCapacity, setTableCapacity] = useState(
-    initialData?.TableCapacity,
-  );
-  const [TableStatus, setTableStatus] = useState(initialData?.TableStatus);
+  const [TableNumber, setTableNumber] = useState("");
+  const [TableCapacity, setTableCapacity] = useState("");
+  const [TableStatus, setTableStatus] = useState("free");
 
+  useEffect(()=>{
+
+    if (initialData) {
+      setTableCapacity(initialData.TableCapacity);
+      setTableNumber(initialData.TableNumber);
+      setTableStatus(initialData.TableStatus);
+    }
+  },[])
+    
   const handleSubmit = async (e: any) => {
     e.preventDefault();
     if (initialData == null) {
-      const data = { TableNumber, TableCapacity, TableStatus };
+      const data = { TableNumber:Number(TableNumber), TableCapacity:Number(TableCapacity), TableStatus };
       const res = await callapi("/tables", "post", data);
       onClose();
     } else {
-      const data = { TableStatus };
+      const data = { TableStatus:TableStatus };
+      console.log(initialData.TableID)
       const res = await callapi(
         `/tables/${initialData.TableID}`,
         "patch",
-        data,
+        {TableStatus}
       );
       if (res.error) {
         console.log(res);

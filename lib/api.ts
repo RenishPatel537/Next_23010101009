@@ -32,6 +32,8 @@ export default async function callapi(
 
     return await res.data;
   } else if (method == "patch") {
+    console.log(path)
+    // console.log(data)
     const res = await axios.patch(BASE_URL + path, data, {
       headers: {
         Authorization: `Bearer ${JWTToken}`,
