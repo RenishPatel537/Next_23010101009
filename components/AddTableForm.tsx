@@ -1,0 +1,96 @@
+"use client";
+import callapi from "@/lib/api";
+import { error } from "console";
+import React, { useState } from "react";
+interface props {
+  onClose: () => void;
+  initialData: any;
+}
+
+function AddTablehtmlForm({ onClose, initialData = null }: props) {
+  const [TableNumber, setTableNumber] = useState(initialData?.TableNumber);
+  const [TableCapacity, setTableCapacity] = useState(
+    initialData?.TableCapacity,
+  );
+  const [TableStatus, setTableStatus] = useState(initialData?.TableStatus);
+
+  const handleSubmit = async (e: any) => {
+    e.preventDefault();
+    if (initialData == null) {
+      const data = { TableNumber, TableCapacity, TableStatus };
+      const res = await callapi("/tables", "post", data);
+      onClose();
+    } else {
+      const data = { TableStatus };
+      const res = await callapi(
+        `/tables/${initialData.TableID}`,
+        "patch",
+        data,
+      );
+      if (res.error) {
+        console.log(res);
+        return;
+      }
+      onClose();
+    }
+  };
+
+  return (
+    <div>
+      <form className="max-w-md mx-auto">
+        {!initialData && (
+          <div className="relative z-0 w-full mb-5 group">
+            <input
+              type="number"
+              className="block text-black py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer"
+              placeholder=""
+              required
+              value={TableNumber}
+              onChange={(e) => setTableNumber(e.target.value)}
+            />
+            <label className="absolute text-gray-800 text-sm text-body duration-300 transhtmlForm -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">
+              TableNumber
+            </label>
+          </div>
+        )}
+        {!initialData && (
+          <div className="relative z-0 w-full mb-5 group">
+            <input
+              type="number"
+              className="block text-black py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer"
+              placeholder=""
+              required
+              value={TableCapacity}
+              onChange={(e) => setTableCapacity(e.target.value)}
+            />
+            <label className="absolute text-gray-800 text-gray-800. text-sm text-body duration-300 transhtmlForm -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">
+              TableCapacity
+            </label>
+          </div>
+        )}
+        <div className="relative z-0 w-full mb-5 group">
+          <select
+            className="block text-black py-2.5 px-0 w-full text-sm text-heading bg-transparent border-0 border-b-2 border-default-medium appearance-none focus:outline-none focus:ring-0 focus:border-brand peer"
+            value={TableStatus}
+            onChange={(e) => setTableStatus(e.target.value)}
+          >
+            <option>free</option>
+            <option>ocupied</option>
+          </select>
+          <label className="absolute text-gray-800 text-sm text-body duration-300 transhtmlForm -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-fg-brand peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">
+            Status
+          </label>
+        </div>
+        <button
+          type="submit"
+          onClick={handleSubmit}
+          className="text-white bg-brand bg-blue-600 rounded-lg box-border border border-transparent hover:bg-blue-800 focus:ring-4 focus:ring-brand-medium shadow-xs font-medium leading-5 rounded-base text-sm px-4 py-2.5 focus:outline-none"
+        >
+          Save
+        </button>
+      </form>
+    </div>
+  );
+}
+
+export default AddTablehtmlForm;
